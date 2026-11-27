@@ -191,3 +191,11 @@ Cloudflare'ın yeni kurulum akışı otomatik olarak **Workers Builds** açtı; 
 - `docs/index.html` GitHub Pages akıllı giriş sayfasında üçüncü probe hedefi olarak Render eklendi. Öncelik Vercel → Cloudflare → Render; 7 saniyelik bağımsız görsel istekleri tamamlandığında ilk erişilebilir adres açılır.
 - Manuel üç bağlantı ve davet parametrelerinin (`search` ve `hash`) korunması devam eder. GitHub Pages yayınının tamamlanması ve farklı ağlardan gerçek cihaz testi gerekir.
 - Erişilebilir favicon, uygulamanın veya Supabase'in tamamen çalıştığını garanti etmez. Tarayıcı tüm sağlayıcıların DNS/TLS isteğini engelliyorsa otomatik yönlendirme bunu aşamaz.
+
+
+## v25 — PDF gider açıklamalarını aynı sayfada tutma
+
+- Aylık PDF raporunda her giderin tutar/kategori satırı ile açıklama ve paylaşım satırı artık tek bir dış tablo satırının içindeki küçük bir tablo olarak üretilir.
+- Dış tabloda `dontBreakRows: true` ile `keepWithHeaderRows: 1` kullanılır. Yeterli sayfa alanı yoksa gider bloğu bölünmek yerine sonraki sayfaya taşınır; kolon başlıkları devam sayfalarında tekrarlanır.
+- Bu değişiklik yalnızca PDF sunumunu etkiler; gider verileri, hesaplaşma, Supabase şeması ve paylaşım akışı değişmez.
+- İstemci dosya sürümü `pdf-report.js?v=14`, Service Worker cache adı `asm-gider-v23-pdf-expense-groups` olarak güncellendi.

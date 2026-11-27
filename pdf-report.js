@@ -53,6 +53,12 @@ window.ASMPDF=(()=>{
     const byCategory=new Map();
     for(const e of expenses)byCategory.set(e.category,(byCategory.get(e.category)||0)+e.amount);
     const categories=[...byCategory.entries()].sort((a,b)=>b[1]-a[1]);
+    const expenseWidths=[69,100,'*',92];
+    const expenseTableLayout={
+      hLineWidth:()=>0,vLineWidth:()=>0,
+      paddingLeft:()=>0,paddingRight:()=>0,
+      paddingTop:()=>0,paddingBottom:()=>0
+    };
     const tableBody=[[
       {text:'TARİH',style:'tableHead'},
       {text:'KATEGORİ',style:'tableHead'},
@@ -61,20 +67,37 @@ window.ASMPDF=(()=>{
     ]];
     for(const [i,e] of expenses.entries()){
       const fill=i%2===0?'#f4f9f8':'#ffffff';
-      tableBody.push([
-        {text:formatDate(e.date),style:'cell',fillColor:fill,noWrap:true},
-        {text:String(e.category),style:'cell',fillColor:fill},
-        {text:name(e.paidBy),style:'cell',fillColor:fill},
-        {text:formatMoney(e.amount),style:'cell',fillColor:fill,alignment:'right',bold:true,color:'#1d635b'}
-      ]);
       const description=String(e.description||'').trim();
       const participants=e.participants.map(name).join(', ');
       const share=e.method==='custom'?'Yüzdesel paylaşım':'Eşit paylaşım';
+
+      // Keep one expense and its explanatory/share line together. Previously
+      // these were two sibling rows in the outer table, so pdfmake could place
+      // the expense values at the bottom of one page and its description at
+      // the top of the next. The nested table is one indivisible outer row.
+      const expenseBlock={
+        table:{
+          widths:expenseWidths,
+          body:[
+            [
+              {text:formatDate(e.date),style:'cell',fillColor:fill,noWrap:true},
+              {text:String(e.category),style:'cell',fillColor:fill},
+              {text:name(e.paidBy),style:'cell',fillColor:fill},
+              {text:formatMoney(e.amount),style:'cell',fillColor:fill,alignment:'right',bold:true,color:'#1d635b'}
+            ],
+            [
+              {text:[
+                {text:description?(description+'  ·  '):'',color:'#435a68'},
+                {text:share+'  ·  '+participants,color:'#708391'}
+              ],fontSize:8,colSpan:4,fillColor:fill,margin:[7,0,7,9]},
+              {},{},{}
+            ]
+          ]
+        },
+        layout:expenseTableLayout
+      };
       tableBody.push([
-        {text:[
-          {text:description?(description+'  ·  '):'',color:'#435a68'},
-          {text:share+'  ·  '+participants,color:'#708391'}
-        ],fontSize:8,colSpan:4,fillColor:fill,margin:[7,0,7,9]},
+        {colSpan:4,stack:[expenseBlock],margin:[0,0,0,0]},
         {},{},{}
       ]);
     }
@@ -97,13 +120,11 @@ window.ASMPDF=(()=>{
       {text:'Gider Dökümü',fontSize:13,bold:true,color:'#203b4b',margin:[0,0,0,9]},
       {table:{
         headerRows:1,
-        widths:[69,100,'*',92],
+        keepWithHeaderRows:1,
+        dontBreakRows:true,
+        widths:expenseWidths,
         body:tableBody
-      },layout:{
-        hLineWidth:()=>0,vLineWidth:()=>0,
-        paddingLeft:()=>0,paddingRight:()=>0,
-        paddingTop:()=>0,paddingBottom:()=>0
-      },margin:[0,0,0,17]}
+      },layout:expenseTableLayout,margin:[0,0,0,17]}
     ];
     const pool=report.allowancePool;
     if(pool?.active){
