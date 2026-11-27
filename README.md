@@ -199,3 +199,10 @@ Cloudflare'ın yeni kurulum akışı otomatik olarak **Workers Builds** açtı; 
 - Dış tabloda `dontBreakRows: true` ile `keepWithHeaderRows: 1` kullanılır. Yeterli sayfa alanı yoksa gider bloğu bölünmek yerine sonraki sayfaya taşınır; kolon başlıkları devam sayfalarında tekrarlanır.
 - Bu değişiklik yalnızca PDF sunumunu etkiler; gider verileri, hesaplaşma, Supabase şeması ve paylaşım akışı değişmez.
 - İstemci dosya sürümü `pdf-report.js?v=14`, Service Worker cache adı `asm-gider-v23-pdf-expense-groups` olarak güncellendi.
+
+
+## v26 — PDF kategori özetini sayfalar arasında bölmeme
+
+- Kategori Özeti başlığı ve kategori tablosu tek bir `unbreakable` içerik bloğunda birleştirildi.
+- Sayfa sonunda yeterli alan yoksa bölümün tamamı sonraki sayfaya taşınır; başlık tek başına önceki sayfada kalmaz.
+- Gider kayıtları, hesaplamalar ve veri yapısı değişmedi. PDF istemci sürümü `pdf-report.js?v=15`, Service Worker cache adı `asm-gider-v24-pdf-category-block` olarak güncellendi.

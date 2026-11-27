@@ -166,16 +166,22 @@ window.ASMPDF=(()=>{
       content.splice(3,0,...poolItems);
     }
     if(categories.length){
-      content.push(
-        {text:'Kategori Özeti',fontSize:12,bold:true,color:'#203b4b',margin:[0,4,0,7]},
-        {table:{widths:['*',95],body:categories.map(([category,total])=>[
-          {text:category,fontSize:9,margin:[6,5,5,5],color:'#415768'},
-          {text:formatMoney(total),fontSize:9,alignment:'right',margin:[5,5,6,5],bold:true,color:'#116a64'}
-        ])},layout:{
-          hLineWidth:i=>i===0?0:.4,vLineWidth:()=>0,
-          hLineColor:()=> '#e3ebed'
-        }}
-      );
+      // Keep the category heading and its complete summary table together.
+      // If the remaining page space is insufficient, pdfmake moves this
+      // unbreakable block to the next page instead of orphaning the heading.
+      content.push({
+        unbreakable:true,
+        stack:[
+          {text:'Kategori Özeti',fontSize:12,bold:true,color:'#203b4b',margin:[0,4,0,7]},
+          {table:{widths:['*',95],body:categories.map(([category,total])=>[
+            {text:category,fontSize:9,margin:[6,5,5,5],color:'#415768'},
+            {text:formatMoney(total),fontSize:9,alignment:'right',margin:[5,5,6,5],bold:true,color:'#116a64'}
+          ])},layout:{
+            hLineWidth:i=>i===0?0:.4,vLineWidth:()=>0,
+            hLineColor:()=> '#e3ebed'
+          }}
+        ]
+      });
     }
     content.push({text:'Bilgi: Bu rapor, seçilen ay için kayıtlı harcamaları gösterir. Banka dekontu veya resmî muhasebe belgesi değildir.',fontSize:8,color:'#82919d',margin:[0,18,0,0]});
     return {
